@@ -12,7 +12,7 @@
     }
   </style>
   <link rel="stylesheet" href="/static/css/design-system.css?v=20261024_restore_attendance">
-  <link rel="stylesheet" href="/static/css/attendance.css?v=20261030_backfill">
+  <link rel="stylesheet" href="/static/css/attendance.css?v=20261207_worksheet">
   <link rel="stylesheet" href="/static/css/responsive.css?v=20261027_rwd">
 </head>
 <body {% if admin_view %}data-attendance-api="/api/admin/attendance/students/{{ student.platform_id }}/" data-attendance-reload="/admin/students/{{ student.platform_id }}/{{ 'backfill' if backfill_view else 'dashboard' }}" data-student-name="{{ student.name }}"{% endif %} class="sdgs-shell attendance-platform course-dashboard {% if backfill_view %}attendance-backfill{% endif %} min-h-screen">
@@ -92,7 +92,7 @@
           {% if backfill_view %}
             {% include "backfill-actions.html" %}
           {% else %}
-          <div class="course-record-actions">
+          <div class="course-record-actions{% if course.worksheet_code and not admin_view %} has-worksheet{% endif %}">
             {# 1. 簽到按鈕 #}
             {% if course.signed %}
               <button disabled class="w-full py-2.5 bg-emerald-50 text-emerald-700 border border-emerald-200 text-sm font-semibold rounded-xl cursor-not-allowed">✓ 已簽到{% if course.checkin_note == '補登錄' %} (補){% endif %}</button>
@@ -100,6 +100,10 @@
               <button data-checkin-button="{{ course.id }}" disabled class="w-full py-2.5 bg-gray-100 text-gray-400 text-sm font-medium rounded-xl cursor-not-allowed">簽到</button>
             {% else %}
               <button data-checkin-button="{{ course.id }}" data-checkin-start="{{ course.checkin_starts_at }}" data-checkin-end="{{ course.checkin_ends_at }}" data-checkin-message="{{ course.checkin_message }}" onclick="doCheckin({{ course.id }})" class="w-full py-2.5 bg-[#15803D] hover:bg-[#166534] text-white text-sm font-semibold rounded-xl transition shadow-xs cursor-pointer">簽到</button>
+            {% endif %}
+
+            {% if course.worksheet_code and not admin_view %}
+              <a class="course-worksheet-button" href="https://{{ course.worksheet_code }}.vercel.app/sso/login?academic_year_id={{ request.state.academic_year.id }}" target="_top">學習單</a>
             {% endif %}
 
             {# 2. 請假按鈕 #}

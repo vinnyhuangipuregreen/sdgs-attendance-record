@@ -15,6 +15,10 @@ def course_fields(values, previous=None):
     if any(not isinstance(merged.get(key), str) or not merged[key].strip() for key in fields):
         raise HTTPException(422, "請完整填寫課程名稱、課程日期、課程時間及簽到時間！")
     result = {key:merged[key].strip() for key in fields}
+    code = merged.get("worksheet_code", "")
+    if not isinstance(code, str) or (code.strip() and not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", code.strip())) or len(code) > 63:
+        raise HTTPException(422, "學習單代碼限 63 字元內的小寫英數字與連字號。")
+    result["worksheet_code"] = code.strip()
     try:
         day = datetime.strptime(result["course_date"].replace("/", "-"), "%Y-%m-%d")
         result["course_date"] = day.strftime("%Y/%m/%d")
