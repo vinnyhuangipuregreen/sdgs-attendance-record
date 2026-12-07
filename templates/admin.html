@@ -141,6 +141,7 @@
                   <th class="p-3">課程日期</th>
                   <th class="p-3">課程時間</th>
                   <th class="p-3">簽到時間</th>
+                  <th class="p-3 text-center">學習單</th>
                   <th class="p-3 text-center">簽到人數</th>
                   <th class="p-3 text-center">請假人數</th>
                   <th class="p-3 text-center">補課人數</th>
@@ -155,6 +156,7 @@
                   <td class="p-3 text-gray-600 text-xs">{{ c.course_date }}</td>
                   <td class="p-3 text-gray-600 text-xs">{{ c.course_time }}</td>
                   <td class="p-3 text-gray-400 text-xs">{{ checkin_window(c)[0].strftime("%H:%M") }}-{{ checkin_window(c)[1].strftime("%H:%M") }}</td>
+                  <td class="p-3 text-center">{{ 'V' if c.worksheet_code|default('')|trim else '' }}</td>
                   {% set counts = course_counts[c.id] %}
                   <td class="p-3 text-center font-bold">{{ counts.SIGNED_IN }}</td>
                   <td class="p-3 text-center font-bold">{{ counts.ON_LEAVE }}</td>
@@ -497,6 +499,7 @@
       [course.title, course.course_date, course.course_time, `${course.checkin_start}-${course.checkin_end}`].forEach((value, index) => {
         row.cells[index + 1].textContent = value;
       });
+      row.cells[5].textContent = course.worksheet_code?.trim() ? 'V' : '';
       row.querySelector('button').onclick = () => editCourse(course.id, course.title, course.course_date, course.course_time, course.open_time, course.checkin_end, course.worksheet_code);
       closeCourseModal();
     }

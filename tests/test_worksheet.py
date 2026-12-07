@@ -1,5 +1,6 @@
 import unittest
 import os
+import re
 from unittest.mock import patch
 from fastapi import HTTPException
 from api.courses import course_fields
@@ -11,6 +12,26 @@ class WorksheetTests(unittest.TestCase):
     tearDown=fixtures.CourseSsoTests.tearDown
     response=fixtures.CourseSsoTests.response
     begin=fixtures.CourseSsoTests.begin
+
+    def test_admin_course_list_marks_only_nonblank_worksheet_codes_after_checkin_time(self):
+        self.profile.update(account_type='staff',role='admin')
+        self.client.headers.update({'Authorization':'Bearer verified-admin','X-Platform-Embedded':'1'})
+        for code in [None,'','   ','sdgs-worksheet-20261208']:
+            version,data=index.store.load()
+            course=data['courses'][0]
+            if code is None:
+                course.pop('worksheet_code',None)
+            else:
+                course['worksheet_code']=code
+            index.store.save(version,data);before=index.store.load()
+            page=self.client.get('/admin')
+            self.assertEqual(page.status_code,200)
+            self.assertRegex(page.text,r'簽到時間</th>\s*<th[^>]*>學習單</th>\s*<th[^>]*>簽到人數')
+            row=re.search(r'<tr id="course-row-'+str(course['id'])+r'".*?</tr>',page.text,re.S).group()
+            cells=re.findall(r'<td\b[^>]*>(.*?)</td>',row,re.S)
+            self.assertEqual(len(cells),10)
+            self.assertEqual(cells[5].strip(),'V' if code and code.strip() else '')
+            self.assertEqual(index.store.load(),before)
 
     def test_editor_persistence_partial_edit_clear_and_validation(self):
         self.profile.update(account_type='staff',role='admin')

@@ -7,9 +7,9 @@ const actions = source.slice(source.indexOf('function closeCourseModal()'), sour
 
 function setup(ok = true) {
   const calls = [];
-  const course = {id:1, title:'Updated', course_date:'2026/10/18', course_time:'10:00-11:00', open_time:'2026-10-18 10:00:00',checkin_start:'10:00',checkin_end:'11:00'};
+  const course = {id:1, title:'Updated', course_date:'2026/10/18', course_time:'10:00-11:00', open_time:'2026-10-18 10:00:00',checkin_start:'10:00',checkin_end:'11:00',worksheet_code:''};
   const button = {};
-  const row = {dataset:{recordCounts:'{}'}, cells:Array.from({length:9}, () => ({})), querySelector:() => button, remove() { row.removed = true; }};
+  const row = {dataset:{recordCounts:'{}'}, cells:Array.from({length:10}, () => ({})), querySelector:() => button, remove() { row.removed = true; }};
   const elements = {courseCount:{}, 'course-row-1':row, courseModal:{classList:{add:() => calls.push('close')}}};
   for (const [id,value] of Object.entries({modalWorksheetCode:'',modalCourseId:'1',modalCourseTitle:course.title,modalCourseDate:course.course_date,modalCourseStart:'10:00',modalCourseEnd:'11:00',modalCheckinStart:'10:00',modalCheckinEnd:'11:00'})) elements[id] = {value};
   const alerts = [];
@@ -34,6 +34,18 @@ test('deleting removes the row and updates the count without reloading', async (
   assert.deepEqual(calls, ['fetch']);
   assert.equal(row.removed, true);
   assert.equal(elements.courseCount.textContent, '共 0 堂課程');
+});
+
+test('saving a worksheet code immediately marks its column and clearing it removes the mark',async()=>{
+  const {context,row,course,calls}=setup();
+  row.cells[6].textContent='123';
+  for(const [code,expected] of [['sdgs-worksheet-20261208','V'],['',''],['   ','']]){
+    course.worksheet_code=code;
+    await context.saveCourse();
+    assert.equal(row.cells[5].textContent,expected);
+    assert.equal(row.cells[6].textContent,'123');
+  }
+  assert.equal(calls.includes('reload'),false);
 });
 
 test('failed writes keep the course row and report failure', async () => {
