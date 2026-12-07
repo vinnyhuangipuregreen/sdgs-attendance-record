@@ -299,7 +299,8 @@ def student_dashboard(request, student, admin_view=False, backfill_view=False):
                 "makeup": sum(c["status"] == "MAKEUP_DONE" for c in courses_view),
                 "absent": sum(c["status"] == "ABSENT" for c in courses_view)
             },
-            "courses": courses_view
+            "courses": courses_view,
+            "worksheet_domain_suffix": os.getenv("WORKSHEET_DOMAIN_SUFFIX", "")
         },
         request
     )

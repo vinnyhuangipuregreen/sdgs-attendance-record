@@ -103,7 +103,7 @@
             {% endif %}
 
             {% if course.worksheet_code and not admin_view %}
-              <a class="course-worksheet-button" href="https://{{ course.worksheet_code }}.vercel.app/sso/login?academic_year_id={{ request.state.academic_year.id }}" target="_top">學習單</a>
+              <a class="course-worksheet-button" href="https://{{ course.worksheet_code }}{{ worksheet_domain_suffix }}.vercel.app/sso/login?academic_year_id={{ request.state.academic_year.id }}" target="_top">學習單</a>
             {% endif %}
 
             {# 2. 請假按鈕 #}

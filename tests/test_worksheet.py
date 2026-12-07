@@ -1,4 +1,6 @@
 import unittest
+import os
+from unittest.mock import patch
 from fastapi import HTTPException
 from api.courses import course_fields
 from api import index
@@ -35,3 +37,12 @@ class WorksheetTests(unittest.TestCase):
         self.assertIn('https://sdgs-worksheet-20261208.vercel.app/sso/login?academic_year_id=1',response.text)
         self.assertIn('has-worksheet',response.text)
         self.assertIn('data-checkin-button',response.text)
+
+    def test_prd_suffix_preserves_the_course_code_and_points_to_prd(self):
+        v,data=index.store.load();data['courses'][0]['worksheet_code']='sdgs-worksheet-20261208';index.store.save(v,data)
+        state=self.begin();self.client.get('/auth/sso/callback',params={'state':state,'code':'once'},follow_redirects=False)
+        with patch.dict(os.environ,{'WORKSHEET_DOMAIN_SUFFIX':'-prd'}):
+            page=self.client.get('/dashboard')
+        self.assertEqual(page.status_code,200,page.text)
+        self.assertIn('https://sdgs-worksheet-20261208-prd.vercel.app/sso/login?academic_year_id=1',page.text)
+        self.assertEqual(index.store.load()[1]['courses'][0]['worksheet_code'],'sdgs-worksheet-20261208')
