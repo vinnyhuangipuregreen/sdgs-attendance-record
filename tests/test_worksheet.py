@@ -46,3 +46,18 @@ class WorksheetTests(unittest.TestCase):
         self.assertEqual(page.status_code,200,page.text)
         self.assertIn('https://sdgs-worksheet-20261208-prd.vercel.app/sso/login?academic_year_id=1',page.text)
         self.assertEqual(index.store.load()[1]['courses'][0]['worksheet_code'],'sdgs-worksheet-20261208')
+
+    def test_management_course_list_only_returns_configured_courses_in_verified_year(self):
+        self.profile.update(account_type='staff',role='admin')
+        self.client.headers.update({'Authorization':'Bearer verified-admin','X-Platform-Embedded':'1'})
+        version,data=index.store.load();data['courses'][0]['worksheet_code']='sdgs-worksheet-20261208'
+        data['courses'][1]['worksheet_code']='  '
+        index.store.save(version,data);before=index.store.load()
+        page=self.client.get('/api/admin/worksheet-courses')
+        self.assertEqual(page.status_code,200,page.text);self.assertEqual(len(page.json()),1)
+        self.assertEqual(page.json()[0]['worksheet_code'],'sdgs-worksheet-20261208')
+        self.assertIn('checkin_start',page.json()[0]);self.assertEqual(index.store.load(),before)
+        index.store.initialize_year(2);self.profile['academic_year']={'id':2,'year':2027}
+        self.assertEqual(self.client.get('/api/admin/worksheet-courses').json(),[])
+        self.profile.update(account_type='student',role='student')
+        self.assertEqual(self.client.get('/api/admin/worksheet-courses').status_code,403)

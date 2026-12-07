@@ -374,6 +374,21 @@ async def admin_page(request: Request):
     )
 
 
+@app.get("/api/admin/worksheet-courses")
+def worksheet_courses(request: Request):
+    if not get_current_admin(request):
+        raise HTTPException(403, "需要管理員或講師權限")
+    result = []
+    for course in request.state.db["courses"]:
+        code = course.get("worksheet_code", "")
+        if not isinstance(code, str) or not code.strip():
+            continue
+        start, end = checkin_window(course)
+        result.append({**{key: course.get(key, "") for key in ("id", "title", "course_date", "course_time")},
+                       "worksheet_code": code.strip(), "checkin_start": start.strftime("%H:%M"), "checkin_end": end.strftime("%H:%M")})
+    return result
+
+
 @app.get("/api/admin/courses/catalog")
 async def course_catalog(request: Request):
     if not get_current_admin(request):
